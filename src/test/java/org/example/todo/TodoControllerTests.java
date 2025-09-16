@@ -162,4 +162,15 @@ public class TodoControllerTests {
                 .andExpect(jsonPath("$.done").value(true));
     }
 
+    @Test
+    void should_reject_for_non_existing_id_when_put() throws Exception {
+        Gson gson = new Gson();
+        String todo = gson.toJson(new Todo(null, "Buy milk", false));
+        MockHttpServletRequestBuilder request = put("/todos/" + "non-existing")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(todo);
+
+        mockMvc.perform(request)
+                .andExpect(status().isNotFound());
+    }
 }

@@ -42,4 +42,12 @@ public class TodoService {
         }
         return todoRepository.save(todoToSave);
     }
+
+    public void delete(String id) {
+        Optional<Todo> toDeleteTodo = todoRepository.findById(id);
+        if (toDeleteTodo.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Todo not found!");
+        }
+        todoRepository.delete(toDeleteTodo.get());
+    }
 }

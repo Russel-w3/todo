@@ -200,4 +200,38 @@ public class TodoControllerTests {
         mockMvc.perform(putRequest)
                 .andExpect(status().isUnprocessableEntity());
     }
+
+    @Test
+    void should_remove_todo_when_delete() throws Exception {
+        Gson gson = new Gson();
+        String todo = gson.toJson(new Todo(null, "Buy milk", false));
+        MockHttpServletRequestBuilder request = post("/todos")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(todo);
+
+        MvcResult result = mockMvc.perform(request)
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").exists())
+                .andExpect(jsonPath("$.text").value("Buy milk"))
+                .andExpect(jsonPath("$.done").value(false))
+                .andReturn();
+
+        String responseContent = result.getResponse().getContentAsString();
+        String createdId = JsonPath.read(responseContent, "$.id");
+
+        MockHttpServletRequestBuilder deleteRequest = delete("/todos/" + createdId)
+                .contentType(MediaType.APPLICATION_JSON);
+
+        mockMvc.perform(deleteRequest)
+                .andExpect(status().isNoContent());
+    }
+
+    @Test
+    void should_return_not_found_when_delete_with_non_existing_id() throws Exception {
+        MockHttpServletRequestBuilder request = delete("/todos/" + "non-existing")
+                .contentType(MediaType.APPLICATION_JSON);
+
+        mockMvc.perform(request)
+                .andExpect(status().isNotFound());
+    }
 }

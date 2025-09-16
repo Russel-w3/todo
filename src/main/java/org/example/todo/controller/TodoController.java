@@ -33,4 +33,10 @@ public class TodoController {
     Todo update(@PathVariable String id, @Valid @RequestBody Todo todo) {
         return todoService.update(id, todo);
     }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void delete(@PathVariable String id) {
+        todoService.delete(id);
+    }
 }

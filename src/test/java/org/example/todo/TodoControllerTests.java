@@ -1,6 +1,7 @@
 package org.example.todo;
 
 import com.google.gson.Gson;
+import com.jayway.jsonpath.JsonPath;
 import org.example.todo.entity.Todo;
 import org.example.todo.repository.TodoRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -10,11 +11,11 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 import static org.hamcrest.Matchers.not;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -100,4 +101,35 @@ public class TodoControllerTests {
                 .andExpect(jsonPath("$.text").value("Buy milk"))
                 .andExpect(jsonPath("$.done").value(false));
     }
+
+    @Test
+    void should_update_both_fields_when_put() throws Exception {
+        Gson gson = new Gson();
+        String todo = gson.toJson(new Todo(null, "Buy milk", false));
+        String updatedTodo = gson.toJson(new Todo(null, "Buy bread", true));
+        MockHttpServletRequestBuilder request = post("/todos")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(todo);
+
+        MvcResult result = mockMvc.perform(request)
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").exists())
+                .andExpect(jsonPath("$.text").value("Buy milk"))
+                .andExpect(jsonPath("$.done").value(false))
+                .andReturn();
+
+        String responseContent = result.getResponse().getContentAsString();
+        String createdId = JsonPath.read(responseContent, "$.id");
+
+        MockHttpServletRequestBuilder putRequest = put("/todos/" + createdId)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(updatedTodo);
+
+        mockMvc.perform(putRequest)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(createdId))
+                .andExpect(jsonPath("$.text").value("Buy bread"))
+                .andExpect(jsonPath("$.done").value(true));
+    }
+
 }

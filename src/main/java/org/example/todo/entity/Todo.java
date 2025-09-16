@@ -17,7 +17,7 @@ public class Todo {
     private String id;
     @NotBlank(message = "Text cannot be empty!")
     private String text;
-    private boolean done;
+    private Boolean done;
 
     public Todo(String id, String text, boolean done) {
         this.id = id;

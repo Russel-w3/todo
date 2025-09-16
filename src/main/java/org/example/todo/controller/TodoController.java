@@ -30,7 +30,7 @@ public class TodoController {
     }
 
     @PutMapping("/{id}")
-    Todo update(@PathVariable String id, @RequestBody Todo todo) {
+    Todo update(@PathVariable String id, @Valid @RequestBody Todo todo) {
         return todoService.update(id, todo);
     }
 }

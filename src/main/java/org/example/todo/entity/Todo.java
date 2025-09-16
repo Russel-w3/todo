@@ -19,7 +19,7 @@ public class Todo {
     private String text;
     private Boolean done;
 
-    public Todo(String id, String text, boolean done) {
+    public Todo(String id, String text, Boolean done) {
         this.id = id;
         this.text = text;
         this.done = done;

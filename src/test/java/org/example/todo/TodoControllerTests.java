@@ -132,4 +132,34 @@ public class TodoControllerTests {
                 .andExpect(jsonPath("$.done").value(true));
     }
 
+    @Test
+    void should_ignore_surplus_id_when_put() throws Exception {
+        Gson gson = new Gson();
+        String todo = gson.toJson(new Todo(null, "Buy milk", false));
+        String updatedTodo = gson.toJson(new Todo("surplus_id", "Buy bread", true));
+        MockHttpServletRequestBuilder request = post("/todos")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(todo);
+
+        MvcResult result = mockMvc.perform(request)
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").exists())
+                .andExpect(jsonPath("$.text").value("Buy milk"))
+                .andExpect(jsonPath("$.done").value(false))
+                .andReturn();
+
+        String responseContent = result.getResponse().getContentAsString();
+        String createdId = JsonPath.read(responseContent, "$.id");
+
+        MockHttpServletRequestBuilder putRequest = put("/todos/" + createdId)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(updatedTodo);
+
+        mockMvc.perform(putRequest)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(createdId))
+                .andExpect(jsonPath("$.text").value("Buy bread"))
+                .andExpect(jsonPath("$.done").value(true));
+    }
+
 }

@@ -1,5 +1,6 @@
 package org.example.todo.controller;
 
+import jakarta.validation.Valid;
 import org.example.todo.entity.Todo;
 import org.example.todo.service.TodoService;
 import org.springframework.http.HttpStatus;
@@ -24,7 +25,7 @@ public class TodoController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    Todo create(@RequestBody Todo todo) {
+    Todo create(@Valid @RequestBody Todo todo) {
         return todoService.create(todo);
     }
 }
